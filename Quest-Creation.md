@@ -47,3 +47,55 @@ Augmenting a category is even simpler. The formatting is:
 | augcat | ID |
 
 Here, ID is just the ID of another category that has been defined elsewhere. The standard pattern has been to keep all the files for a single category in their own folder with a `category.csv` containing the category definition and the quests being split across other CSVs in that folder. However, smaller categories may simply exist as a single file.
+
+## Quests
+
+Quests are even simpler than categories. Their formatting is:
+
+| A     | B     | C  |
+|:-----:|:-----:|:--:|
+| quest | Title | ID |
+
+These have the same meaning as the category equivalents. The difference is that quests don't have an Ordering value. They are instead sorted by state and then alphabetically.
+
+## States
+
+Here's where things start to get interesting. There are 5 quest states and each one has more than one string that can declare it. They are:
+
+- **Not Started:** Means the quest is accessible to the player but they haven't taken the initial steps that start the narrative.
+  - `not started`
+  - `notstarted`
+  - `ns`
+- **Hidden:** Refers to the state being hidden, not the quest. Is equivalent to the Not Started state. Generally used for quests that don't contain middle steps or cases like vanities to reduce the gamification pressure of a unchecked box.
+  - `hidden`
+  - `h`
+- **In Progress:** The player has started the story and their are active steps they could take to progress it.
+  - `in progress`
+  - `inprogress`
+  - `ip`
+  - `started`
+  - `s`
+- **Blocked:** The player has started the quest but something is preventing them from continuing it. Usually this is a Living Story or the need to progress another quest that unlocks something like access to the Lab.
+  - `blocked`
+  - `b`
+- **Completed:** The player has done everything there is to do as part of this quest.
+  - `completed`
+  - `complete`
+  - `c`
+
+The quests currently written tend to use the single or double letter options. The formatting of a state row looks like this:
+
+| A       | B           | C         |
+|:-------:|:-----------:|:---------:|
+| <state> | Description | Condition |
+
+The `<state>` is one of the strings from the state list above. The Description is the text that appears when the user clicks on the quest. Descriptions support some limited Markdown formatting. See [[Markdown Support]] for details. The Condition is the logic which, if true, results in the quest selecting that state.
+
+Conditions will be discussed in detail later. For now the important thing to understand is how a state is selected. The tool takes the player's Qualities list and starts from the LAST defined state, working UPWARDS until it finds one with a condition that returns true. When it finds one, that becomes the Quest's state. This makes it easier to write quests chronologically, and lets you do some clever things when you wrap your head around it. Consider the below from Playing with Soul.
+
+| A  | B                                           | C                  |
+|:--:|:--------------------------------------------|:-------------------|
+| ip | Hostilities resume in the Singing Mandrake. | story=4            |
+| b  | You are waiting on a living story.          | story=4 && waiting |
+
+In this case, the In Progress state occurs after the Living Story in the narrative. But if a state has a series of blocking conditions to unlock it it can be convenient to put the blocks below that state rather than above it because it means you have to put fewer conditions on the state itself.
