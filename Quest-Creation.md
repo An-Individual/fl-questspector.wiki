@@ -89,9 +89,9 @@ The quests currently written tend to use the single or double letter options. Th
 |:-------:|:-----------:|:---------:|
 | <state> | Description | Condition |
 
-The `<state>` is one of the strings from the state list above. The Description is the text that appears when the user clicks on the quest. Descriptions support some limited Markdown formatting. See [[Markdown Support]] for details. The Condition is the logic which, if true, results in the quest selecting that state.
+The `<state>` is one of the strings from the state list above. The Description is the text that appears when the user clicks on the quest. Descriptions support some limited Markdown formatting. See [[Markdown Support]] for details. The Condition is the logic which, if true, results in the quest selecting that state (see [[Conditions]]).
 
-Conditions will be discussed in detail later. For now the important thing to understand is how a state is selected. The tool takes the player's Qualities list and starts from the LAST defined state, working UPWARDS until it finds one with a condition that returns true. When it finds one, that becomes the Quest's state. This makes it easier to write quests chronologically, and lets you do some clever things when you wrap your head around it. Consider the below from Playing with Soul.
+The important thing to understand is how a state is selected. The tool takes the player's Qualities list and starts from the LAST defined state, working UPWARDS until it finds one with a condition that returns true. When it finds one, that becomes the Quest's state. This makes it easier to write quests chronologically, and lets you do some clever things when you wrap your head around it. Consider the below from Playing with Soul.
 
 | A  | B                                           | C                  |
 |:--:|:--------------------------------------------|:-------------------|
@@ -99,3 +99,15 @@ Conditions will be discussed in detail later. For now the important thing to und
 | b  | You are waiting on a living story.          | story=4 && waiting |
 
 In this case, the In Progress state occurs after the Living Story in the narrative. But if a state has a series of blocking conditions to unlock it it can be convenient to put the blocks below that state rather than above it because it means you have to put fewer conditions on the state itself.
+
+## Tasks
+
+Tasks are defined by the first column being empty and are formatted as follows:
+
+| A | B           | C                                           | D                               |
+|:-:|:-----------:|:-------------------------------------------:|:-------------------------------:|
+|   | Description | Completed Condition or Percentage Statement | Visibility Condition (optional) |
+
+As with the States, the Description has limited Markdown support (see [[Markdown Support]]). The C column contains either a Condition (see [[Conditions]]) that puts a check mark in completion field if true, or a percentage statement in the format `<number or quality> / <number or quality>` that puts a percentage in the completion field. For example, with the right mappings `watchful.level/watchful.cap` would show how close you are to leveling your Watchful to it's cap or `echoes/160000` would show how close you are to affording Hesperidean Cider. The formatting of these Quality statements is discussed on the [[Conditions]] page.
+
+The Visibility Condition is optional. By default, a Task is always visible if it's parent state has been selected. If you specify a Visibility Condition, the task is only visible if the Condition is true.
