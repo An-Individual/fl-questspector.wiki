@@ -87,7 +87,7 @@ The quests currently written tend to use the single or double letter options. Th
 
 | A       | B           | C         |
 |:-------:|:-----------:|:---------:|
-| <state> | Description | Condition |
+| {state} | Description | Condition |
 
 The `<state>` is one of the strings from the state list above. The Description is the text that appears when the user clicks on the quest. Descriptions support some limited Markdown formatting. See [[Markdown Support]] for details. The Condition is the logic which, if true, results in the quest selecting that state (see [[Conditions]]).
 
@@ -111,3 +111,33 @@ Tasks are defined by the first column being empty and are formatted as follows:
 As with the States, the Description has limited Markdown support (see [[Markdown Support]]). The C column contains either a Condition (see [[Conditions]]) that puts a check mark in completion field if true, or a percentage statement in the format `<number or quality> / <number or quality>` that puts a percentage in the completion field. For example, with the right mappings `watchful.level/watchful.cap` would show how close you are to leveling your Watchful to it's cap or `echoes/160000` would show how close you are to affording Hesperidean Cider. The formatting of these Quality statements is discussed on the [[Conditions]] page.
 
 The Visibility Condition is optional. By default, a Task is always visible if it's parent state has been selected. If you specify a Visibility Condition, the task is only visible if the Condition is true.
+
+## Mappings
+
+Mappings rows are structurally fairly simple. Their rough structure looks like the below.
+
+| A        | B              |
+|:--------:|:--------------:|
+| mappings | {mapping list} |
+
+The mappings list is a series of `<letters>=<numbers>` statements separated by commas. These mappings are used to identify quality values in the Condition statements (see [[Conditions]]). The first thing to cover with mappings rows is that they can be slotted in anywhere, define values for all rows below them, and future mappings rows augment, but do not replace, previous mappings rows. For example, consider the following two mappings rows.
+
+| A        | B           |
+|:--------:|:-----------:|
+| mappings | a=123,b=456 |
+| mappings | b=321,c=987 |
+
+The first row maps `a` to `123` and `b` to `456`. The second row changes the `b` mapping to `321` and adds the `c` mappings to `987`, but leaves the `a` mapping untouched. So you can put some mappings in at the start of a quest. Add some additional ones part way through for a particularly complex step. Then start a new quest with newly declare mappings that overwrite some or all of the previous mappings.
+
+The other thing to discuss is, where do the numbers come from? If you open Fallen London and look at your Myself or Possessions page, every thing there has a unique number ID associated with it. These are mappings to those IDs. If your character has the Quality you need to map, figuring it out is fairly simple. Just use the [Sheetifier extension](https://github.com/An-Individual/fl-sheetifier) extension to export your character data and find it in the list. You can also parse it out of the page, but poking through HTML and looking for `data-quality-id` properties, but the extension is the friendlier choice. If your character doesn't have the quality, look for its page on the [Fallen London Wiki](https://fallenlondon.wiki). Enterprising editors have filled in most of the ID values, though you often need to edit the page to see it.
+
+## Comment Rows
+
+Comment rows are skipped by the parser and are any row where the value in the fist column starts with `//`. For example, both of the below are comment rows.
+
+| A         | B               |
+|:---------:|:---------------:|
+| //        | *************** |
+| //comment |                 |
+
+You can also safely add notes to a Quest CSV by "writing in the margins" using columns 5 and later. The parser never touches any row beyond 4.
